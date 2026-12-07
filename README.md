@@ -99,7 +99,7 @@ The backend reads `backend/.env` when Django starts. A local `.env` is ignored b
 | `CORS_ALLOWED_ORIGINS` | Comma-separated browser origins allowed to call the API directly. |
 | `ORS_API_KEY` | Optional OpenRouteService key. Leave blank to use OSRM. |
 
-Open-Meteo and Nominatim do not require API keys. In development, the Vite proxy avoids browser CORS requests. If the frontend calls a separately hosted API directly, set `VITE_API_URL` to that API's `/api` URL and add the frontend origin to `CORS_ALLOWED_ORIGINS`.
+Open-Meteo and Nominatim do not require API keys. In development, the Vite proxy avoids browser CORS requests. Production builds use `frontend/.env.production` for the API URL; set `VITE_API_URL` in the frontend host's build environment to override it and add the frontend origin to the backend's `CORS_ALLOWED_ORIGINS`.
 
 ## API
 
@@ -173,9 +173,9 @@ npm run build
 
 ## Deployment
 
-The frontend can be built as a static Vite site with `npm run build`; host the `frontend/dist` directory. Set `VITE_API_URL` at build time to the deployed Django API URL ending in `/api`. Run the backend with `gunicorn config.wsgi:application --bind 0.0.0.0:$PORT` from `backend/`.
+The frontend can be built as a static Vite site with `npm run build`; host the `frontend/dist` directory. Its production API URL is configured in `frontend/.env.production` and can be overridden with `VITE_API_URL` at build time. Run the backend with `gunicorn config.wsgi:application --bind 0.0.0.0:$PORT` from `backend/`.
 
-Configure `DJANGO_SECRET_KEY`, `DJANGO_DEBUG=false`, `DJANGO_ALLOWED_HOSTS`, and `CORS_ALLOWED_ORIGINS` on the API host. Add `ORS_API_KEY` if OpenRouteService routing is desired. Do not publish `.env` files or put API keys in frontend variables.
+Configure `DJANGO_SECRET_KEY`, `DJANGO_DEBUG=false`, `DJANGO_ALLOWED_HOSTS`, and `CORS_ALLOWED_ORIGINS` on the API host. For this deployment, include `https://spotter-weather-aware-assignment.vercel.app` in `CORS_ALLOWED_ORIGINS`. Add `ORS_API_KEY` if OpenRouteService routing is desired. Do not publish `.env` files or put API keys in frontend variables.
 
 ## Assumptions and limitations
 
